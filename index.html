@@ -18,25 +18,8 @@
         .movie-card.dragging { z-index: 100; cursor: grabbing; transition: transform 0.1s linear !important; filter: brightness(1.05) drop-shadow(0 20px 30px rgba(0,0,0,0.15)); pointer-events: none; }
 
         .logo-font { font-weight: 900; font-style: italic; letter-spacing: -0.05em; }
-        
-        /* --- ANIMATION LOGO --- */
-        @keyframes dotJump {
-            0%, 100% { transform: translate(0, 0); }
-            20% { transform: translate(-105px, -30px); } /* Saute sur le T */
-            40% { transform: translate(-105px, -30px); }
-            60% { transform: translate(-178px, -45px); } /* Grand saut entre E et N */
-            80% { transform: translate(-178px, 0); }     /* Retombe au milieu */
-        }
-        @keyframes splitText {
-            0%, 55%, 100% { letter-spacing: -0.05em; }
-            70%, 90% { letter-spacing: 0.25em; } /* S'écarte pour laisser la place au point */
-        }
-        .logo-container { display: flex; align-items: baseline; }
-        .logo-text { animation: splitText 4s infinite ease-in-out; }
-        .logo-dot { color: #2563eb; display: inline-block; animation: dotJump 4s infinite ease-in-out; }
-        /* ---------------------- */
-
         .tab-active { background: white; box-shadow: 0 4px 12px rgba(0,0,0,0.08); color: #2563eb; }
+        
         #modal { transition: all 0.4s ease-out; pointer-events: none; opacity: 0; z-index: 100; }
         #modal.active { pointer-events: auto; opacity: 1; }
         .modal-content { transform: scale(0.9) translateY(20px); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -53,15 +36,16 @@
     <div class="orb bg-purple-200 bottom-0 right-0" style="animation-delay: -7s;"></div>
 
     <nav class="sticky top-4 z-40 mx-auto max-w-2xl h-14 flex items-center justify-between glass rounded-full px-2 shadow-xl mt-4">
-        <h1 class="logo-font text-lg ml-6 logo-container">
-            <span class="logo-text text-blue-600">REGENOTE</span>
-            <span class="logo-dot">.</span>
-        </h1>
+        <h1 class="logo-font text-lg ml-6 text-blue-600">REGENOTE.</h1>
         <div class="flex bg-zinc-200/50 p-1 rounded-full w-56 h-10">
             <button onclick="switchTab('library')" id="tab-library" class="flex-1 rounded-full text-[10px] font-bold transition-all tab-active uppercase tracking-widest">Notes</button>
             <button onclick="switchTab('explorer')" id="tab-explorer" class="flex-1 rounded-full text-[10px] font-bold transition-all text-zinc-500 uppercase tracking-widest">Explorer</button>
         </div>
-        <button onclick="ouvrirModaleAjout()" class="bg-blue-600 text-white w-9 h-9 rounded-full font-bold hover:scale-105 transition shadow-lg mr-1">+</button>
+        <button onclick="faireUnDon()" class="bg-blue-600 text-white w-9 h-9 rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition shadow-lg mr-1 group">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-4 h-4">
+                <path d="m11.645 20.91-.007-.003-.022-.012a15.247 15.247 0 0 1-.383-.218 25.18 25.18 0 0 1-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0 1 12 5.052 5.5 5.5 0 0 1 16.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 0 1-4.244 3.17 15.247 15.247 0 0 1-.383.219l-.022.012-.007.004-.003.001Z" />
+            </svg>
+        </button>
     </nav>
 
     <main class="max-w-7xl mx-auto px-10 py-10">
@@ -72,9 +56,9 @@
         <div id="view-library">
             <div class="flex flex-col md:flex-row justify-between items-center md:items-end mb-10 px-4 gap-6">
                 <div>
-                    <h2 class="text-4xl font-black tracking-tight mb-2">Mes Notes.</h2>
+                    <h2 class="text-4xl font-black tracking-tight mb-2">Mes Notes</h2>
                     <select id="sort-select" onchange="changerTri()" class="bg-transparent text-[10px] font-black uppercase text-zinc-400 outline-none cursor-pointer hover:text-blue-600 transition">
-                        <option value="custom">Tri : Normal (Drag)</option>
+                        <option value="custom">Tri : Normal</option>
                         <option value="note">Tri : Meilleures notes</option>
                         <option value="annee">Tri : Années (Récent)</option>
                     </select>
@@ -119,6 +103,12 @@
         let mesFilms = JSON.parse(localStorage.getItem('regenote_films')) || [];
         let curPage = 1, isFetching = false, searchQuery = "";
         let draggedElement = null, startX, startY, currentSort = 'custom';
+
+        // FONCTION DON PAYPAL
+        function faireUnDon() {
+            // Remplace "rob1tech" par ton lien PayPal.me réel si tu en as un
+            window.open('https://www.paypal.me/rob1tech', '_blank');
+        }
 
         window.onscroll = () => {
             if (document.getElementById('view-explorer').classList.contains('hidden')) return;
@@ -194,16 +184,17 @@
                 const card = document.createElement('div');
                 card.className = "movie-card group"; card.dataset.id = f.id; card.dataset.index = i;
                 
-                const noteDisplay = f.note !== null ? `${f.note}<span class="text-[8px] opacity-40">/10</span>` : `<span class="text-[8px] font-black text-red-500 uppercase">Non noté</span>`;
+                const noteDisplay = f.note !== null ? `${f.note}<span class="text-[12px] opacity-40">/10</span>` : `<span class="text-[12px] font-black text-red-500 uppercase">Non noté</span>`;
 
                 card.innerHTML = `
                     <div class="absolute -top-2 -right-2 flex gap-1 action-btn">
-                        <button onclick="event.stopPropagation(); supprimerFilm(${f.id})" class="bg-white text-red-500 w-8 h-8 rounded-full shadow-lg font-bold text-xs hover:scale-110 transition">✕</button>
+                        <button onclick="event.stopPropagation(); ouvrirModaleEdit(${f.id})" class="bg-white text-blue-600 w-8 h-8 rounded-full shadow-lg font-bold text-[10px] hover:scale-110 transition flex items-center justify-center">✎</button>
+                        <button onclick="event.stopPropagation(); supprimerFilm(${f.id})" class="bg-white text-red-500 w-8 h-8 rounded-full shadow-lg font-bold text-[10px] hover:scale-110 transition flex items-center justify-center">✕</button>
                     </div>
                     <div class="relative rounded-[35px] overflow-hidden shadow-2xl aspect-[2/3] bg-white p-1.5 border border-white pointer-events-none">
                         <img src="${f.image}" class="h-full w-full object-cover rounded-[30px] transition-transform duration-700 group-hover:scale-105" />
                         <div class="absolute inset-x-3 bottom-3 glass h-10 rounded-full flex items-center shadow-lg border border-white/40 px-1 pointer-events-auto cursor-text" ondblclick="activerEditNote(event, ${f.id})">
-                            <div class="flex-1 text-center border-r border-black/5"><span class="text-[8px] font-black text-blue-600 uppercase">Note</span></div>
+                            <div class="flex-1 text-center border-r border-black/5"><span class="text-[12px] font-black text-blue-600 uppercase">Note</span></div>
                             <div class="flex-[1.5] text-center flex items-center justify-center text-xs font-black text-zinc-900 note-value-container">
                                 ${noteDisplay}
                             </div>
@@ -230,7 +221,7 @@
 
         function sauverNoteRapide(input, id) {
             let val = input.value === "" ? null : parseFloat(input.value);
-            if (val !== null) val = Math.max(0, Math.min(10, val)); // Blocage sécurité entre 0 et 10
+            if (val !== null) val = Math.max(0, Math.min(10, val));
             const idx = mesFilms.findIndex(f => f.id === id);
             mesFilms[idx].note = val;
             save();
@@ -238,12 +229,14 @@
 
         function fermerModale() { document.getElementById('modal').classList.remove('active'); }
         
-        function ouvrirModaleAjout() {
-            document.getElementById('modal-title').innerText = "Noter un film";
-            document.getElementById('edit-id').value = "";
-            document.getElementById('form-rating').value = "";
+        function ouvrirModaleEdit(id) {
+            const f = mesFilms.find(f => f.id === id);
+            document.getElementById('modal-title').innerText = "Modifier la note";
+            document.getElementById('edit-id').value = f.id;
+            document.getElementById('form-rating').value = f.note;
             document.getElementById('btn-later').classList.add('hidden');
             document.getElementById('modal').classList.add('active');
+            setTimeout(() => document.getElementById('form-rating').focus(), 100);
         }
 
         function preparerEditFromExplorer(t, a, i) {
@@ -282,12 +275,17 @@
             if (t) { mesFilms.unshift({ id: Date.now(), titre: t, annee: a, note: null, image: i }); save(); fermerModale(); }
         }
 
-        function supprimerFilm(id) { mesFilms = mesFilms.filter(f => f.id !== id); save(); }
+        function supprimerFilm(id) { 
+            if(confirm("Supprimer cette note ?")) {
+                mesFilms = mesFilms.filter(f => f.id !== id); 
+                save(); 
+            }
+        }
         function changerTri() { currentSort = document.getElementById('sort-select').value; afficherLibrary(); }
         function save() { localStorage.setItem('regenote_films', JSON.stringify(mesFilms)); afficherLibrary(); }
 
         function startDragging(e) {
-            if (e.target.closest('.glass') || e.target.tagName === 'BUTTON') return;
+            if (e.target.closest('.glass') || e.target.closest('.action-btn') || e.target.tagName === 'BUTTON') return;
             draggedElement = e.currentTarget; const rect = draggedElement.getBoundingClientRect();
             startX = e.clientX - rect.left; startY = e.clientY - rect.top;
             draggedElement.classList.add('dragging'); document.getElementById('movie-grid').classList.add('jiggle-active');
